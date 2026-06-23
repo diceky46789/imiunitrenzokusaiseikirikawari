@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>語順スロット英作文 v15.4</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header class="top">
+  <h1>語順スロット英作文 v15.4</h1>
+  <p>CSVセットごとに追加・表示・削除できる語順スロット英作文アプリ</p>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="practice">練習</button>
+  <button class="tab" data-tab="explain">音声再生</button>
+  <button class="tab" data-tab="list">一覧</button>
+  <button class="tab" data-tab="folders">フォルダ</button>
+  <button class="tab" data-tab="settings">設定</button>
+</nav>
+
+<main>
+<section id="practice" class="tabPage activePage">
+  <section class="card" id="practiceCard">
+    <div class="metaRow"><span id="counter">0 / 0</span><span id="tagBadge">category</span></div>
+    <div class="smallNote">前回最後に練習した問題から自動で再開します。</div>
+    <div class="label">日本語</div>
+    <div id="jpText" class="jpText"></div>
+    <div class="jumpPanel">
+      <div class="jumpTop"><span>問題を選ぶ</span><span id="sliderLabel">1 / 1</span></div>
+      <input id="problemSlider" type="range" min="1" max="1" value="1" step="1">
+    </div>
+    <div class="label">語順スロット</div>
+    <div id="slotArea" class="slotArea"></div>
+    <div class="buttonRow afterSlotExplainRow">
+      <button id="practiceExplainBtn">解説</button>
+    </div>
+    <div id="practiceExplainBox" class="practiceExplainBox" style="display:none">
+      <div class="label">英語</div>
+      <div id="practiceEnText" class="enText"></div>
+      <div class="label">語順分解</div>
+      <div id="practiceStructureText" class="structureText"></div>
+      <div class="label">解説</div>
+      <div id="practiceExText" class="exText"></div>
+    </div>
+    
+    <div class="buttonRow">
+      <button id="checkBtn" class="primary">答えを見る</button>
+      <button id="clearBtn">クリア</button>
+      <button id="speakJpBtn">日本語</button>
+      <button id="speakEnBtn">英語</button>
+    </div>
+    <div class="buttonRow">
+      <button id="prevBtn">前へ</button>
+      <button id="nextBtn">次へ</button>
+      <button id="autoBtn">連続再生</button>
+    </div>
+    <div class="ratingRow">
+      <button data-rate="1">難しい</button>
+      <button data-rate="2">もう少し</button>
+      <button data-rate="3">できた</button>
+      <button data-rate="4">簡単</button>
+      <button id="excludeBtn">除外</button>
+    </div>
+  </section>
+</section>
+
+<section id="explain" class="tabPage">
+  <section class="card" id="explainAudioCard">
+    <div id="explainSwipeArea" class="explainSwipeArea">
+    <div class="audioHiddenData" aria-hidden="true">
+      <div id="enText"></div>
+      <div id="structureText"></div>
+      <div id="exText"></div>
+    </div>
+
+    <div class="label">音声再生中の文</div>
+    <div id="explainNowText" class="explainNowText">再生すると、ここに読み上げ中の文が表示されます。</div>
+
+    <div class="explainAudioBox">
+      <div class="label">音声再生</div>
+      <div class="explainAudioGrid">
+        <label>再生するフォルダ
+          <select id="explainFolderSelect"></select>
+        </label>
+        <label>再生するファイル
+          <select id="explainSetSelect"></select>
+        </label>
+      </div>
+      <div class="buttonRow">
+        <button id="explainSpeakJpBtn">日本語を再生</button>
+        <button id="explainSpeakEnBtn">英語を再生</button>
+        <button id="explainPlayBtn" class="primary">選択範囲を再生</button>
+        <button id="explainContinuousBtn">連続再生</button>
+        <button id="explainStopBtn">停止</button>
+        <button id="backgroundAudioBtn">バックグラウンド再生補助</button>
+      </div>
+      <div class="buttonRow">
+        <button id="explainOrderBtn">順番: 日本語→英語</button>
+        <label class="checkLabel"><input id="explainRepeatCheck" type="checkbox">リピート再生</label>
+        <label class="checkLabel"><input id="explainRandomCheck" type="checkbox">ランダム再生</label>
+      </div>
+      <div class="explainAudioGrid">
+        <label>日本語スピード
+          <input id="explainJaRate" type="range" min="0.5" max="1.2" step="0.05" value="0.85">
+        </label>
+        <label>日本語回数
+          <input id="explainJaCount" type="number" min="1" max="10" value="1">
+        </label>
+        <label>英語スピード
+          <input id="explainEnRate" type="range" min="0.5" max="1.2" step="0.05" value="0.85">
+        </label>
+        <label>英語回数
+          <input id="explainEnCount" type="number" min="1" max="10" value="1">
+        </label>
+        <label>文と文の間隔（秒）
+          <input id="explainSentenceGapSec" type="number" min="0" max="60" step="0.5" value="1">
+        </label>
+        <label>次の問題までの間隔（秒）
+          <input id="explainNextGapSec" type="number" min="0" max="120" step="0.5" value="2">
+        </label>
+      </div>
+      <div id="backgroundAudioStatus" class="customStatus">バックグラウンド再生補助：OFF</div>
+      <div class="smallNote">iPhoneでは、ブラウザや省電力設定により完全なバックグラウンド再生が制限されることがあります。ホーム画面に追加して使うと安定しやすくなります。</div>
+      <div id="explainAudioStatus" class="customStatus"></div>
+    </div>
+    </div>
+  </section>
+</section>
+
+<section id="list" class="tabPage">
+  <section class="panel">
+    <div class="listControls">
+      <label>一覧の見方
+        <select id="listModeSelect">
+          <option value="labels">分類ごとに見る</option>
+          <option value="terms">語句ごとに見る</option>
+        </select>
+      </label>
+      <label>分類
+        <select id="listLabelSelect"><option value="all">すべて</option></select>
+      </label>
+      <label>一覧内検索
+        <input id="listSearch" type="search" placeholder="主語、述語、be harvested など">
+      </label>
+    </div>
+    <div id="listStats" class="listStats"></div>
+    <div id="unitList" class="unitList"></div>
+  </section>
+</section>
+
+<section id="folders" class="tabPage">
+  <section class="panel">
+    <h2>フォルダ管理</h2>
+    <p class="smallNote">追加したCSVセットを階層フォルダで整理できます。フォルダを選ぶと、そのフォルダ内のCSVセットだけで練習できます。</p>
+    <div class="folderToolbar">
+      <button id="showAllFoldersBtn" class="primary">すべての問題で練習</button>
+      <button id="showUnfiledBtn">未分類CSVで練習</button>
+    </div>
+    <div class="folderCreateBox">
+      <label>作成先フォルダ
+        <select id="folderParentSelect"></select>
+      </label>
+      <label>新しいフォルダ名
+        <input id="folderNameInput" type="text" placeholder="例：頭頸部再建、DCR、句動詞">
+      </label>
+      <button id="addFolderBtn" class="primary">フォルダを作成</button>
+    </div>
+    <div class="folderLayout">
+      <div>
+        <div class="label">フォルダ一覧</div>
+        <div id="folderTree" class="folderTree"></div>
+      </div>
+      <div>
+        <div class="label">選択中フォルダ内のCSVセット</div>
+        <div id="folderSetList" class="csvSetList"></div>
+      </div>
+    </div>
+    <div id="folderStatus" class="customStatus"></div>
+  </section>
+</section>
+
+<section id="settings" class="tabPage">
+  <section class="panel">
+    <div class="settingsGrid">
+      <label>カテゴリ<select id="categorySelect"></select></label>
+      <label>出題順
+        <select id="orderSelect">
+          <option value="sequential">CSV順</option>
+          <option value="random">ランダム</option>
+          <option value="weak">苦手優先</option>
+          <option value="excluded">除外のみ</option>
+        </select>
+      </label>
+      <label>問題検索<input id="searchInput" type="search" placeholder="退院、can、文頭副詞句 など"></label>
+      <label>ヒント段階
+        <select id="hintLevel">
+          <option value="0">ヒントなし</option>
+          <option value="1">slot1のみ表示</option>
+          <option value="2">slot1-2まで表示</option>
+          <option value="3">slot1-3まで表示</option>
+          <option value="all">すべて表示</option>
+        </select>
+      </label>
+      <label>日本語音声<select id="jaVoice"></select></label>
+      <label>英語音声<select id="enVoice"></select></label>
+      <label>読み上げ速度<input id="rateRange" type="range" min="0.5" max="1.2" step="0.05" value="0.85"></label>
+      <label>日本語と英語の間隔<input id="gapRange" type="range" min="300" max="3000" step="100" value="900"></label>
+      <label>文字サイズ<input id="fontRange" type="range" min="16" max="30" step="1" value="20"></label>
+      <label class="checkLabel"><input id="autoSpeakCheck" type="checkbox" checked>次の問題で日本語を自動再生</label>
+    </div>
+
+    <div class="customBlock">
+      <h2>CSVで問題を追加</h2>
+      <p class="smallNote">CSVを読み込むたびにセットとして保存されます。セットごとに表示・削除できます。</p>
+      <label>CSVセット名
+        <input id="csvSetNameInput" type="text" placeholder="例：肩甲下動脈系皮弁、DCR論文、ALT皮弁">
+      </label>
+      <label>CSVファイル<input id="csvFileInput" type="file" accept=".csv,text/csv"></label>
+      <div class="buttonRow">
+        <button id="importCsvBtn" class="primary">CSVをセットとして追加</button>
+        <button id="templateBtn">テンプレートCSV</button>
+      </div>
+      <div class="buttonRow">
+        <button id="resetBtn">履歴リセット</button>
+      </div>
+      <div class="label">追加済みCSVセット</div>
+      <div id="csvSetList" class="csvSetList"></div>
+      <div id="csvStatus" class="customStatus"></div>
+    </div>
+
+    <div class="customBlock">
+      <h2>自由入力から問題を作る</h2>
+      <p class="smallNote">OpenAI APIキーを入れると、日本語文から語順スロット問題を作成して追加できます。</p>
+      <label>OpenAI APIキー<input id="apiKeyInput" type="password" placeholder="sk-..."></label>
+      <label>モデル<input id="modelInput" type="text" value="gpt-4.1-mini"></label>
+      <label>日本語文<textarea id="customJpInput" placeholder="例：具体的には肩甲皮弁などが1つの血管茎で挙上可能である。"></textarea></label>
+      <div class="buttonRow">
+        <button id="generateCustomBtn" class="primary">この文で問題を作る</button>
+        <button id="clearCustomBtn">入力クリア</button>
+      </div>
+      <div id="customStatus" class="customStatus"></div>
+    </div>
+  </section>
+</section>
+</main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
